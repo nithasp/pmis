@@ -92,28 +92,6 @@ components:
         size: { type: integer }
         fileType: { type: string }
         document_file_type: { type: string }
-    Page:
-      type: object
-      properties:
-        data: { type: array, items: { type: object } }
-        totalItems: { type: integer }
-        totalPages: { type: integer }
-    DocumentListItem:
-      type: object
-      properties:
-        id: { type: integer }
-        docNumber: { type: string }
-        status: { type: string, enum: [Draft, PendingReview, PendingApproval, PendingConfirmation, PendingConfirmation1, PendingConfirmation2, PendingEdit, Approved, Canceled, AdminCanceled] }
-        statusDes: { type: string }
-        vesselName: { type: string }
-        imoNumber: { type: string }
-        officialNumber: { type: string }
-        grt: { type: number }
-        eta: { type: string, format: date-time, nullable: true }
-        berthNames: { type: string }
-        vesselStatus: { type: string, enum: [PendingBerth, Berth] }
-        agencyName: { type: string }
-        createAt: { type: string, format: date-time }
     DocumentVessel:
       type: object
       properties:
@@ -188,19 +166,6 @@ components:
         vesselDocuments: { type: array, items: { $ref: '#/components/schemas/UploadFile' } }
         canApprove: { type: boolean, description: True when the caller's berth office still has to confirm this request }
         isNewShip: { type: boolean }
-    Vessel:
-      type: object
-      properties:
-        id: { type: integer }
-        name: { type: string }
-        owner: { type: string }
-        imoNumber: { type: string }
-        officialNumber: { type: string }
-        callSign: { type: string }
-        grossTonnage: { type: number }
-        vesselFlagId: { type: integer, description: Thailand is 218 }
-        vesselTypeId: { type: integer }
-        uploadFiles: { type: array, items: { $ref: '#/components/schemas/UploadFile' } }
     LogBookInput:
       type: object
       properties:
@@ -246,11 +211,1905 @@ components:
         certificateQuantityFile: { type: object, properties: { fileId: { type: integer }, isDelete: { type: boolean } } }
         berthBookingRequestFile: { type: object, properties: { fileId: { type: integer }, isDelete: { type: boolean } } }
         otherFile: { type: object, properties: { fileId: { type: integer }, isDelete: { type: boolean } } }
+    Role:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        roleType: { type: string }
+        activated: { type: boolean }
+        countUser: { type: integer }
+        updatedAt: { type: string, format: date-time }
+        updatedName: { type: string }
+        canDelete: { type: boolean }
+        canEdit: { type: boolean }
+        canDeActivate: { type: boolean }
+    Account:
+      description: Officer or vessel-agency account
+      type: object
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        name: { type: string }
+        fullName: { type: string }
+        type: { type: string, enum: [SuperAdmin, Admin, User, Agency] }
+        roleId: { type: integer }
+        roleName: { type: string }
+        roleType: { type: string }
+        rightsType: { type: string }
+        versionApp: { type: string }
+        personType: { type: string }
+        tax: { type: string }
+        company: { type: string }
+        phone: { type: string }
+        mobilePhone: { type: string }
+        address: { type: string }
+        countryId: { type: [integer, 'null'] }
+        provinceId: { type: [integer, 'null'] }
+        districtId: { type: [integer, 'null'] }
+        subDistrictId: { type: [integer, 'null'] }
+        stageProvince: { type: string }
+        zipCode: { type: string }
+        status: { type: string }
+        enabled: { type: boolean }
+        isAcceptedTerm: { type: boolean }
+        isFirstLogin: { type: boolean }
+        isDemo: { type: boolean }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        uploadFiles:
+          type: array
+          items: { $ref: '#/components/schemas/UploadFile' }
+        statusDes: { type: string }
+        createAt: { type: string, format: date-time }
+        approvedAt: { type: [string, 'null'], format: date-time }
+        updatedName: { type: string }
+    Vessel:
+      type: object
+      properties:
+        id: { type: integer }
+        vesselFlagId: { type: integer, description: Thailand is 218 }
+        vesselFlagName: { type: string }
+        vesselFlagImage: { type: string }
+        vesselTypeId: { type: integer }
+        vesselTypeName: { type: string }
+        owner: { type: string }
+        ownerId: { type: [integer, 'null'] }
+        name: { type: string }
+        imoNumber: { type: string }
+        mmsiNumber: { type: string }
+        dsvNumber: { type: string }
+        officialNumber: { type: string }
+        callSign: { type: string }
+        loadWeight: { type: number }
+        grossTonnage: { type: number }
+        netTonnage: { type: number }
+        lengthOverall: { type: number }
+        breadthExtreme: { type: number }
+        depth: { type: number }
+        mainEngine: { type: string }
+        bandAndModel: { type: string }
+        licenseExpiredDate: { type: [string, 'null'], format: date }
+        vesselLicenseExpiredDate: { type: [string, 'null'], format: date }
+        createdName: { type: string }
+        updatedName: { type: string }
+        createdAt: { type: [string, 'null'], format: date-time }
+        updatedAt: { type: [string, 'null'], format: date-time }
+        uploadFiles:
+          type: array
+          items: { $ref: '#/components/schemas/UploadFile' }
+    VesselSnapshot:
+      description: The vessel as it was on one request form
+      allOf:
+        - { $ref: '#/components/schemas/Vessel' }
+        - type: object
+          properties:
+            documentId: { type: integer }
+            docNumber: { type: string }
+            documentStatus: { type: string }
+            approvedDate: { type: string, format: date-time }
+            requestDate: { type: string, format: date-time }
+    GovernmentVessel:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        vesselFlagId: { type: integer, description: Thailand is 218 }
+        vesselFlagName: { type: string }
+        vesselFlagImage: { type: string }
+        vesselTypeId: { type: integer }
+        vesselTypeName: { type: string }
+        officialNumber: { type: string }
+        authorityId: { type: integer }
+        authority_id: { type: integer }
+        authorityName: { type: string }
+        authority_name: { type: string }
+        loa: { type: number }
+        lengthOverall: { type: number }
+        breadth: { type: number }
+        breadthExtreme: { type: number }
+        draft: { type: number }
+        depth: { type: number }
+        displaceent: { type: number, description: Same value as displacement (misspelled key kept for the frontend) }
+        displacement: { type: number }
+        fileId: { type: integer }
+        createdName: { type: string }
+        updatedName: { type: string }
+        uploadFiles:
+          type: array
+          items: { $ref: '#/components/schemas/UploadFile' }
+    DocumentListItem:
+      description: Request form row
+      type: object
+      properties:
+        id: { type: integer }
+        createAt: { type: string, format: date-time }
+        requestDate: { type: string, format: date-time }
+        status: { type: string, enum: [Draft, PendingReview, PendingApproval, PendingConfirmation, PendingConfirmation1, PendingConfirmation2, PendingEdit, Approved, Canceled, AdminCanceled] }
+        statusDes: { type: string }
+        statusDesEn: { type: string }
+        docNumber: { type: string }
+        vesselId: { type: integer }
+        vesselName: { type: string }
+        name: { type: string }
+        imoNumber: { type: string }
+        officialNumber: { type: string }
+        grt: { type: number }
+        loa: { type: number }
+        eta: { type: string, format: date-time }
+        etd: { type: string, format: date-time }
+        berthNames: { type: string }
+        purpose: { type: string }
+        vesselStatus: { type: string, enum: [PendingBerth, Berth] }
+        vesselStatusDes: { type: string }
+        vesselStatusDesEn: { type: string }
+        portAt: { type: [string, 'null'], format: date-time }
+        departuredAt: { type: [string, 'null'], format: date-time }
+        portDues: { type: number }
+        vesselFlagId: { type: integer, description: Thailand is 218 }
+        vesselFlagName: { type: string }
+        vesselFlagImage: { type: string }
+        vesselTypeId: { type: integer }
+        vesselTypeName: { type: string }
+        callSign: { type: string }
+        agencyName: { type: string }
+        agencyUserId: { type: integer }
+        isNewShip: { type: boolean }
+        approvedAt: { type: [string, 'null'], format: date-time }
+        approveDate: { type: [string, 'null'], format: date-time }
+        submittedAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    LogBookEntry:
+      type: object
+      properties:
+        id: { type: integer }
+        status: { type: string }
+        create_date: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+        updated_date: { type: string, format: date-time }
+        berth_id: { type: integer }
+        berth_name: { type: string }
+        jetty_id: { type: integer }
+        jetty_name: { type: string }
+        document_id: { type: integer }
+        document_berth_id: { type: integer }
+        document_number: { type: string }
+        vessel_id: { type: integer }
+        vessel_flag: { type: string }
+        vessel_flag_name: { type: string }
+        vessel_name: { type: string }
+        vessel_imo_number: { type: string }
+        vessel_official_number: { type: string }
+        vessel_type_id: { type: integer }
+        vessel_type_name: { type: string }
+        voyage: { type: string }
+        gross_tonnage: { type: number }
+        depth: { type: number }
+        purpose_id: { type: integer }
+        purpose_name: { type: string }
+        purpose_type_id: { type: integer }
+        purpose_type_name: { type: string }
+        mooring_date: { type: string, format: date-time }
+        departure_date: { type: [string, 'null'], format: date-time }
+        type_doc: { type: string }
+        agency_name: { type: string }
+    AnchorDrop:
+      type: object
+      properties:
+        id: { type: integer }
+        status: { type: string }
+        berth_id: { type: integer }
+        berth_name: { type: string }
+        document_id: { type: integer }
+        document_number: { type: string }
+        vessel_id: { type: integer }
+        vessel_flag: { type: string }
+        vessel_flag_name: { type: string }
+        vessel_name: { type: string }
+        vessel_imo_number: { type: string }
+        vessel_official_number: { type: string }
+        vessel_type_id: { type: integer }
+        vessel_type_name: { type: string }
+        voyage: { type: string }
+        gross_tonnage: { type: number }
+        depth: { type: number }
+        pilot_date: { type: string, format: date-time }
+        anchor_date: { type: string, format: date-time }
+        aweigh_date: { type: [string, 'null'], format: date-time }
+        latitude: { type: string, description: 'Decimal degrees, sent as a string' }
+        longitude: { type: string, description: 'Decimal degrees, sent as a string' }
+        remark: { type: string }
+        duration: { type: string }
+        created_at: { type: string, format: date-time }
+    VesselInOutReport:
+      type: object
+      properties:
+        id: { type: integer }
+        status: { type: string }
+        statusDes: { type: string }
+        vesselId: { type: integer }
+        vesselName: { type: string }
+        imoNumber: { type: string }
+        officialNumber: { type: string }
+        vesselFlagId: { type: integer, description: Thailand is 218 }
+        vesselFlagName: { type: string }
+        vesselFlagImage: { type: string }
+        vesselTypeId: { type: integer }
+        vesselTypeName: { type: string }
+        grt: { type: number }
+        grossTonnage: { type: number }
+        mooringDate: { type: string, format: date-time }
+        unmooringDate: { type: string, format: date-time }
+        berthId: { type: integer }
+        berthName: { type: string }
+        jettyId: { type: integer }
+        jettyName: { type: string }
+        note: { type: string }
+        notes:
+          type: array
+          items:
+            type: object
+            properties:
+              by: { type: string }
+              date: { type: string, format: date-time }
+              message: { type: string }
+        documentId: { type: integer }
+        documentNumber: { type: string }
+        logBookId: { type: integer }
+        isMap: { type: boolean }
+        agencyName: { type: string }
+        createdAt: { type: string, format: date-time }
+        sentAt: { type: [string, 'null'], format: date-time }
+        approvedAt: { type: [string, 'null'], format: date-time }
+        products:
+          type: array
+          items:
+            type: object
+            properties:
+              id: { type: integer }
+              purposeTypeId: { type: integer }
+              purposeTypeName: { type: string }
+              cargoTypeId: { type: integer }
+              cargoTypeName: { type: string }
+              cargoWharfageId: { type: integer }
+              cargoWharfageName: { type: string }
+              productId: { type: integer }
+              productName: { type: string }
+              productGroupId: { type: integer }
+              productGroupName: { type: string }
+              productTypeId: { type: integer }
+              productTypeName: { type: string }
+              mTonQty: { type: number }
+              rTonQty: { type: number }
+              blProduct: { type: string }
+              cargoOwnerId: { type: integer }
+              cargoOwnerName: { type: string }
+              countryId: { type: integer }
+              countryName: { type: string }
+              passengers: { type: integer }
+              detail: { type: string }
+    SentVesselInOutReport:
+      description: Report sent to the port, with the GRT and mooring times each side recorded
+      allOf:
+        - { $ref: '#/components/schemas/VesselInOutReport' }
+        - type: object
+          properties:
+            grtVS: { type: number }
+            grtVT: { type: number }
+            grtAgency: { type: number }
+            mooringDateVS: { type: string, format: date-time }
+            unmooringDateVS: { type: string, format: date-time }
+            mooringDateVT: { type: [string, 'null'], format: date-time }
+            unmooringDateVT: { type: [string, 'null'], format: date-time }
+    PendingPortDue:
+      description: Berthed vessel still waiting for a port-dues invoice
+      type: object
+      properties:
+        id: { type: integer }
+        documentId: { type: integer }
+        docNumber: { type: string }
+        requestDate: { type: string, format: date-time }
+        status: { type: string }
+        statusKey: { type: string }
+        grossTonnage: { type: number }
+        berthId: { type: integer }
+        berthName: { type: string }
+        ports: { type: string }
+        berthAt: { type: string, format: date-time }
+        departuredAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        agencyName: { type: string }
+        vessel:
+          type: object
+          properties:
+            documentVesselId: { type: integer }
+            vesselFlagId: { type: integer, description: Thailand is 218 }
+            vesselTypeId: { type: integer }
+            vesselId: { type: integer }
+            vesselOwner: { type: string }
+            vesselOwnerId: { type: integer }
+            vesselName: { type: string }
+            vesselImoNumber: { type: string }
+            vesselMMSiNumber: { type: string }
+            vesselDSVNumber: { type: string }
+            vesselOfficialNumber: { type: string }
+            vesselCallSign: { type: string }
+            vesselNationality: { type: string }
+            vesselCountry: { type: string }
+            vesselLoadWeight: { type: number }
+            vesselGrossTonnage: { type: number }
+            vesselNetTonnage: { type: number }
+            vesselLengthOverall: { type: number }
+            vesselBreadthExtreme: { type: number }
+            vesselDepth: { type: number }
+            vesselMainEngine: { type: string }
+            vesselBandAndModel: { type: string }
+            vesselLicenseExpiredDate: { type: [string, 'null'], format: date }
+            vesselFlagName: { type: string }
+            vesselFlagPath: { type: string }
+            vesselFlag: { type: string }
+            vesselTypeName: { type: string }
+            vesselUploadFiles:
+              type: array
+              items: { $ref: '#/components/schemas/UploadFile' }
+            id: { type: integer }
+        invoice:
+          type: object
+          properties:
+            customerCode: { type: string }
+            name: { type: string }
+            paymentMethodName: { type: string }
+            total: { type: number }
+            fee: { type: [number, 'null'] }
+            vat: { type: [number, 'null'] }
+            rate: { type: [number, 'null'] }
+            taxId: { type: [string, 'null'] }
+            address: { type: [string, 'null'] }
+            dueDate: { type: [string, 'null'], format: date-time }
+            postCode: { type: [string, 'null'] }
+            vatTotal: { type: [number, 'null'] }
+            countryId: { type: [integer, 'null'] }
+            customerId: { type: [integer, 'null'] }
+            districtId: { type: [integer, 'null'] }
+            provinceId: { type: [integer, 'null'] }
+            contactName: { type: [string, 'null'] }
+            countryName: { type: [string, 'null'] }
+            phoneNumber: { type: [string, 'null'] }
+            districtName: { type: [string, 'null'] }
+            provinceName: { type: [string, 'null'] }
+            paymentPeriod: { type: [integer, 'null'] }
+            paymentTermId: { type: [integer, 'null'] }
+            subDistrictId: { type: [integer, 'null'] }
+            paymentMethodId: { type: [integer, 'null'] }
+            paymentTermName: { type: [string, 'null'] }
+            subDistrictName: { type: [string, 'null'] }
+            customerReference: { type: [string, 'null'] }
+            secondaryPhoneNumber: { type: [string, 'null'] }
+            paidDate: { type: [string, 'null'], format: date-time }
+            id: { type: [integer, 'null'] }
+            documentId: { type: [integer, 'null'] }
+            stageProvince: { type: [string, 'null'] }
+            paymentPeriodDay: { type: [integer, 'null'] }
+    PortDue:
+      description: Issued port-dues invoice
+      allOf:
+        - { $ref: '#/components/schemas/PendingPortDue' }
+        - type: object
+          properties:
+            docType: { type: string }
+            portDueNumber: { type: string }
+            invoiceNo: { type: string }
+            eta: { type: string, format: date-time }
+            etd: { type: string, format: date-time }
+            paidDate: { type: [string, 'null'], format: date-time }
+            canceledAt: { type: [string, 'null'], format: date-time }
+            cancelNote: { type: string }
+            paymentMethod: { type: string }
+            refDocuments:
+              type: array
+              items: { $ref: '#/components/schemas/PortDueRef' }
+              description: Other invoices issued for the same request form
+    PortDueRef:
+      type: object
+      properties:
+        id: { type: integer }
+        portDueNumber: { type: string }
+        portDueRefId: { type: string }
+        docType: { type: string }
+        total: { type: number }
+        createdAt: { type: [string, 'null'], format: date-time }
+        dueDate: { type: [string, 'null'], format: date-time }
+        paidDate: { type: [string, 'null'], format: date-time }
+        status: { type: string, enum: [created, canceled] }
+    Contract:
+      type: object
+      properties:
+        id: { type: integer }
+        contractNo: { type: string }
+        berthId: { type: integer }
+        berthName: { type: string }
+        start: { type: string, format: date-time }
+        end: { type: string, format: date-time }
+        initialRate: { type: number }
+        annualIncreaseRate: { type: number }
+        rateChangeCycle: { type: integer }
+        rateChangeStartYear: { type: string }
+        terminatedDate: { type: [string, 'null'], format: date-time }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+        updatedName: { type: string }
+    SurveyListItem:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        description: { type: string }
+        publishSchedule: { type: boolean }
+        publishDate: { type: string, format: date-time }
+        endDate: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }
+        sentCount: { type: integer }
+        answeredCount: { type: integer }
+    AisPosition:
+      type: object
+      properties:
+        id: { type: integer }
+        activityDate: { type: string, format: date-time }
+        vessel: { $ref: '#/components/schemas/Vessel' }
+        mmsi: { type: string }
+        location: { type: string }
+        latitude: { type: string, description: 'Decimal degrees, sent as a string' }
+        longitude: { type: string, description: 'Decimal degrees, sent as a string' }
+    AisMovement:
+      type: object
+      properties:
+        id: { type: integer }
+        arrivalDateTime: { type: string, format: date-time }
+        departureDateTime: { type: [string, 'null'], format: date-time }
+        vessel: { $ref: '#/components/schemas/Vessel' }
+        vesselName: { type: string }
+        imoNumber: { type: string }
+        officialNumber: { type: string }
+        mmsi: { type: string }
+        callSign: { type: string }
+        berthId: { type: integer }
+        berthName: { type: string }
+        latitude: { type: string, description: 'Decimal degrees, sent as a string' }
+        longitude: { type: string, description: 'Decimal degrees, sent as a string' }
+    MasterRecord:
+      description: Fields every paged master-data kind has; berth, port, product, product-type, purpose and vessel-flag add their own
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        status: { type: boolean }
+        created_at: { type: string, format: date-time }
+        created_by: { type: string }
+        updated_at: { type: string, format: date-time }
+        updated_by: { type: string }
+    BerthRecord:
+      allOf:
+        - { $ref: '#/components/schemas/MasterRecord' }
+        - type: object
+          properties:
+            name_th: { type: string }
+            name_en: { type: string }
+            name_alt: { type: string }
+            berth_type: { type: string }
+            berth_type_name: { type: string }
+            vessel_type_id: { type: integer }
+            vessel_type:
+              type: object
+              properties:
+                id: { type: integer }
+                name: { type: string }
+            port_due_rate: { type: number }
+            jettys:
+              type: array
+              items:
+                type: object
+                properties:
+                  id: { type: integer }
+                  name: { type: string }
+            jettysList: { type: string }
+    PortRecord:
+      allOf:
+        - { $ref: '#/components/schemas/MasterRecord' }
+        - type: object
+          properties:
+            locode: { type: string }
+            country_id: { type: integer }
+            country_name_th: { type: string }
+            country_name_en: { type: string }
+    ProductRecord:
+      allOf:
+        - { $ref: '#/components/schemas/MasterRecord' }
+        - type: object
+          properties:
+            product_type_id: { type: integer }
+            product_type_name: { type: string }
+            product_group_id: { type: integer }
+            product_group_name: { type: string }
+    ProductTypeRecord:
+      allOf:
+        - { $ref: '#/components/schemas/MasterRecord' }
+        - type: object
+          properties:
+            product_type_id: { type: integer }
+            product_type_name: { type: string }
+            product_group_id: { type: integer }
+            product_group_name: { type: string }
+    PurposeRecord:
+      allOf:
+        - { $ref: '#/components/schemas/MasterRecord' }
+        - type: object
+          properties:
+            purpose_id: { type: integer }
+            sub_purpose_id: { type: integer }
+            purpose_name: { type: string }
+            purpose_type_id: { type: integer }
+            purpose_type_name: { type: string }
+            purpose_type_code: { type: string }
+            is_government: { type: boolean }
+    VesselFlagRecord:
+      allOf:
+        - { $ref: '#/components/schemas/MasterRecord' }
+        - type: object
+          properties:
+            code: { type: string }
+            path: { type: string }
+            file_id: { type: integer }
+    MasterOption:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+    PilotOption:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        number: { type: string }
+        tel: { type: string }
+    TugOption:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type: { type: string }
+    PurposeTypeOption:
+      type: object
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        type: { type: string }
+        code: { type: string }
+        nameEn: { type: string }
+        nameTh: { type: string }
   responses:
     Data: { description: '`{ data: ... }`', content: { application/json: { schema: { type: object, properties: { data: { type: object } } } } } }
-    PageResponse: { description: Paged list, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Page' } } } } } }
     Error: { description: Error envelope, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
     File: { description: Binary file, content: { application/octet-stream: { schema: { type: string, format: binary } } } }
+    RolePage:
+      description: Paged roles
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Role' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 1
+                  name: ผู้ดูแลระบบสูงสุด (Super Admin)
+                  roleType: SuperAdmin
+                  activated: true
+                  countUser: 2
+                  updatedAt: '2026-10-13T18:52:49.759Z'
+                  updatedName: seed
+                  canDelete: false
+                  canEdit: true
+                  canDeActivate: false
+              totalItems: 12
+              totalPages: 2
+    OfficerPage:
+      description: Paged officer accounts
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Account' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 1
+                  email: admin@pmis.local
+                  name: ผู้ดูแลระบบ PMIS
+                  fullName: ผู้ดูแลระบบ PMIS
+                  type: SuperAdmin
+                  roleId: 1
+                  roleName: ผู้ดูแลระบบสูงสุด (Super Admin)
+                  roleType: SuperAdmin
+                  rightsType: ''
+                  versionApp: 1.16.2
+                  personType: corporate
+                  tax: ''
+                  company: ''
+                  phone: 038-683-305
+                  mobilePhone: 081-000-0001
+                  address: ''
+                  countryId: null
+                  provinceId: null
+                  districtId: null
+                  subDistrictId: null
+                  stageProvince: ''
+                  zipCode: ''
+                  status: Approved
+                  enabled: true
+                  isAcceptedTerm: true
+                  isFirstLogin: false
+                  isDemo: false
+                  createdAt: '2026-10-13T18:52:49.759Z'
+                  updatedAt: '2026-10-13T18:52:49.759Z'
+                  uploadFiles: []
+                  statusDes: เปิดใช้งาน
+                  createAt: '2026-10-13T18:52:49.759Z'
+                  approvedAt: '2025-09-09T02:40:00.000Z'
+                  updatedName: seed
+              totalItems: 11
+              totalPages: 2
+    AgencyPage:
+      description: Paged vessel agencies
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Account' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 21
+                  email: thaiinter@pmis.local
+                  name: นางสาวจิราภรณ์ นาคทอง
+                  fullName: นางสาวจิราภรณ์ นาคทอง
+                  type: Agency
+                  roleId: 11
+                  roleName: ตัวแทนเรือ (Agency)
+                  roleType: Agency
+                  rightsType: ''
+                  versionApp: 1.16.2
+                  personType: corporate
+                  tax: '0105560101234'
+                  company: บริษัท ไทยอินเตอร์ มารีน จำกัด
+                  phone: 02-901-2345
+                  mobilePhone: 081-111-2210
+                  address: 234 อาคารรัชดาทาวเวอร์ ถนนรัชดาภิเษก
+                  countryId: 219
+                  provinceId: 1
+                  districtId: 4
+                  subDistrictId: 9
+                  stageProvince: ''
+                  zipCode: '10310'
+                  status: Approved
+                  enabled: true
+                  isAcceptedTerm: true
+                  isFirstLogin: false
+                  isDemo: false
+                  createdAt: '2026-05-17T02:10:00.000Z'
+                  updatedAt: '2026-05-17T02:10:00.000Z'
+                  uploadFiles:
+                    - id: 6
+                      fileName: legal_entity_cert.pdf
+                      filePath: http://localhost:4100/uploads/seed/legal_entity_cert.pdf
+                      preview: http://localhost:4100/uploads/seed/legal_entity_cert.pdf
+                      extension: application/pdf
+                      size: 9241
+                      fileType: legal_entity_cert
+                      document_file_type: legal_entity_cert
+                    - id: 5
+                      fileName: power_of_attorney.pdf
+                      filePath: http://localhost:4100/uploads/seed/power_of_attorney.pdf
+                      preview: http://localhost:4100/uploads/seed/power_of_attorney.pdf
+                      extension: application/pdf
+                      size: 9890
+                      fileType: power_of_attorney
+                      document_file_type: power_of_attorney
+                  statusDes: เปิดใช้งาน
+                  createAt: '2026-05-17T02:10:00.000Z'
+                  approvedAt: '2026-05-19T02:10:00.000Z'
+                  updatedName: นางสาวจิราภรณ์ นาคทอง
+              totalItems: 13
+              totalPages: 2
+    VesselPage:
+      description: Paged vessels
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Vessel' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 40
+                  vesselFlagId: 218
+                  vesselFlagName: Thailand
+                  vesselFlagImage: https://flagcdn.com/w80/th.png
+                  vesselTypeId: 3
+                  vesselTypeName: General Cargo
+                  owner: บริษัท มาบตาพุด ทรานสปอร์ต จำกัด
+                  ownerId: 18
+                  name: LADY NATTHA
+                  imoNumber: '9696677'
+                  mmsiNumber: '567009965'
+                  dsvNumber: DSV-6677
+                  officialNumber: '570009965'
+                  callSign: HSM3
+                  loadWeight: 4500
+                  grossTonnage: 2980
+                  netTonnage: 1660
+                  lengthOverall: 92
+                  breadthExtreme: 15.6
+                  depth: 5.9
+                  mainEngine: Yanmar 6N330-EN
+                  bandAndModel: Yanmar
+                  licenseExpiredDate: '2028-02-19'
+                  vesselLicenseExpiredDate: '2028-02-19'
+                  createdName: นายประวิทย์ มั่นคง
+                  updatedName: นายประวิทย์ มั่นคง
+                  createdAt: '2026-07-01T02:40:00.000Z'
+                  updatedAt: '2026-07-01T02:40:00.000Z'
+                  uploadFiles:
+                    - id: 1
+                      fileName: ship_particulars.pdf
+                      filePath: http://localhost:4100/uploads/seed/ship_particulars.pdf
+                      preview: http://localhost:4100/uploads/seed/ship_particulars.pdf
+                      extension: application/pdf
+                      size: 9175
+                      fileType: ship_particulars
+                      document_file_type: ship_particulars
+                    - id: 2
+                      fileName: ship_registry.pdf
+                      filePath: http://localhost:4100/uploads/seed/ship_registry.pdf
+                      preview: http://localhost:4100/uploads/seed/ship_registry.pdf
+                      extension: application/pdf
+                      size: 9373
+                      fileType: ship_registry
+                      document_file_type: ship_registry
+              totalItems: 78
+              totalPages: 8
+    VesselHistoryPage:
+      description: Paged snapshots of the vessel, one per request form
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/VesselSnapshot' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 1
+                  vesselFlagId: 218
+                  vesselFlagName: Thailand
+                  vesselFlagImage: https://flagcdn.com/w80/th.png
+                  vesselTypeId: 1
+                  vesselTypeName: Bulk Carrier
+                  owner: บริษัท สยามมารีน โลจิสติกส์ จำกัด
+                  ownerId: null
+                  name: NP BANGPAKONG
+                  imoNumber: '9020455'
+                  mmsiNumber: '567000111'
+                  dsvNumber: DSV-0455
+                  officialNumber: '570001110'
+                  callSign: HSB2
+                  loadWeight: 5200
+                  grossTonnage: 3501
+                  netTonnage: 1900
+                  lengthOverall: 98.5
+                  breadthExtreme: 16.2
+                  depth: 6.1
+                  mainEngine: MAN B&W 6S35MC
+                  bandAndModel: MAN
+                  licenseExpiredDate: null
+                  vesselLicenseExpiredDate: null
+                  createdName: นายธนวัฒน์ สมุทรสาคร
+                  updatedName: user:approver
+                  createdAt: null
+                  updatedAt: null
+                  uploadFiles: []
+                  documentId: 1
+                  docNumber: PMIS-2569-00001
+                  documentStatus: Approved
+                  approvedDate: '2026-07-26T17:50:00.000Z'
+                  requestDate: '2026-07-26T02:50:00.000Z'
+              totalItems: 4
+              totalPages: 1
+    GovernmentVesselPage:
+      description: Paged government vessels
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/GovernmentVessel' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 1
+                  name: เรือหลวงมาตรา
+                  vesselFlagId: 218
+                  vesselFlagName: Thailand
+                  vesselFlagImage: https://flagcdn.com/w80/th.png
+                  vesselTypeId: 12
+                  vesselTypeName: Offshore Supply Vessel
+                  officialNumber: RTN-721
+                  authorityId: 1
+                  authority_id: 1
+                  authorityName: กองทัพเรือ
+                  authority_name: กองทัพเรือ
+                  loa: 65
+                  lengthOverall: 65
+                  breadth: 10.6
+                  breadthExtreme: 10.6
+                  draft: 3.5
+                  depth: 3.5
+                  displaceent: 980
+                  displacement: 980
+                  fileId: 1
+                  createdName: seed
+                  updatedName: seed
+                  uploadFiles:
+                    - id: 1
+                      fileName: ship_particulars.pdf
+                      filePath: http://localhost:4100/uploads/seed/ship_particulars.pdf
+                      preview: http://localhost:4100/uploads/seed/ship_particulars.pdf
+                      extension: application/pdf
+                      size: 9175
+                      fileType: ship_particulars
+                      document_file_type: ship_particulars
+              totalItems: 6
+              totalPages: 1
+    DocumentPage:
+      description: Paged request forms
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/DocumentListItem' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 52
+                  createAt: '2026-10-05T02:20:00.000Z'
+                  requestDate: '2026-10-05T02:20:00.000Z'
+                  status: Approved
+                  statusDes: อนุมัติแล้ว
+                  statusDesEn: Approved
+                  docNumber: PMIS-2569-00047
+                  vesselId: 12
+                  vesselName: PACIFIC ZIRCON
+                  name: PACIFIC ZIRCON
+                  imoNumber: '9901234'
+                  officialNumber: LBR-90123
+                  grt: 29440
+                  loa: 183.2
+                  eta: '2026-10-11T21:20:00.000Z'
+                  etd: '2026-10-13T16:20:00.000Z'
+                  berthNames: TTT
+                  purpose: Discharge
+                  vesselStatus: PendingBerth
+                  vesselStatusDes: รอเทียบท่า
+                  vesselStatusDesEn: Pending Berth
+                  portAt: '2026-10-12T01:20:00.000Z'
+                  departuredAt: '2026-10-14T00:20:00.000Z'
+                  portDues: 0
+                  vesselFlagId: 2
+                  vesselFlagName: Liberia
+                  vesselFlagImage: https://flagcdn.com/w80/lr.png
+                  vesselTypeId: 5
+                  vesselTypeName: Oil Tanker
+                  callSign: D5AB2
+                  agencyName: นายธนวัฒน์ สมุทรสาคร
+                  agencyUserId: 12
+                  isNewShip: false
+                  approvedAt: '2026-10-06T17:20:00.000Z'
+                  approveDate: '2026-10-06T17:20:00.000Z'
+                  submittedAt: '2026-10-05T02:20:00.000Z'
+                  updatedAt: '2026-10-06T17:20:00.000Z'
+              totalItems: 62
+              totalPages: 7
+    LogBookPage:
+      description: Paged log book entries
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/LogBookEntry' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 38
+                  status: Departure
+                  create_date: '2026-10-14T00:20:00.000Z'
+                  updated_at: '2026-10-14T00:20:00.000Z'
+                  updated_date: '2026-10-14T00:20:00.000Z'
+                  berth_id: 3
+                  berth_name: TTT
+                  jetty_id: 9
+                  jetty_name: TTT-2
+                  document_id: 52
+                  document_berth_id: 65
+                  document_number: PMIS-2569-00047
+                  vessel_id: 12
+                  vessel_flag: https://flagcdn.com/w80/lr.png
+                  vessel_flag_name: Liberia
+                  vessel_name: PACIFIC ZIRCON
+                  vessel_imo_number: '9901234'
+                  vessel_official_number: LBR-90123
+                  vessel_type_id: 5
+                  vessel_type_name: Oil Tanker
+                  voyage: V668S
+                  gross_tonnage: 29440
+                  depth: 12.9
+                  purpose_id: 4
+                  purpose_name: ขนถ่ายตู้สินค้า (Container)
+                  purpose_type_id: 1
+                  purpose_type_name: Loading
+                  mooring_date: '2026-10-12T01:20:00.000Z'
+                  departure_date: '2026-10-14T00:20:00.000Z'
+                  type_doc: Departure
+                  agency_name: นายธนวัฒน์ สมุทรสาคร
+              totalItems: 57
+              totalPages: 6
+    AnchorPage:
+      description: Paged anchor drops
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/AnchorDrop' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 2
+                  status: Aweigh
+                  berth_id: 10
+                  berth_name: SPRC
+                  document_id: 11
+                  document_number: PMIS-2569-00010
+                  vessel_id: 11
+                  vessel_flag: https://flagcdn.com/w80/sg.png
+                  vessel_flag_name: Singapore
+                  vessel_name: MAERSK NANSHA
+                  vessel_imo_number: '9890123'
+                  vessel_official_number: SGP-89012
+                  vessel_type_id: 2
+                  vessel_type_name: Container Ship
+                  voyage: V003N
+                  gross_tonnage: 48900
+                  depth: 12.5
+                  pilot_date: '2026-10-06T08:00:00.000Z'
+                  anchor_date: '2026-10-06T09:00:00.000Z'
+                  aweigh_date: '2026-10-06T14:00:00.000Z'
+                  latitude: '12.62487'
+                  longitude: '101.19824'
+                  remark: รอท่าว่าง
+                  duration: 5 ชม. 0 นาที
+                  created_at: '2026-10-06T09:00:00.000Z'
+              totalItems: 12
+              totalPages: 2
+    VesselInOutPage:
+      description: Paged vessel in-out reports
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/VesselInOutReport' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 12
+                  status: Approved
+                  statusDes: อนุมัติแล้ว
+                  vesselId: 6
+                  vesselName: CHAO PHRAYA NAVIGATOR
+                  imoNumber: '9567890'
+                  officialNumber: '570006665'
+                  vesselFlagId: 218
+                  vesselFlagName: Thailand
+                  vesselFlagImage: https://flagcdn.com/w80/th.png
+                  vesselTypeId: 5
+                  vesselTypeName: Oil Tanker
+                  grt: 29870
+                  grossTonnage: 29870
+                  mooringDate: '2026-06-18T05:20:00.000Z'
+                  unmooringDate: '2026-06-20T15:20:00.000Z'
+                  berthId: 7
+                  berthName: NFC
+                  jettyId: 17
+                  jettyName: NFC-2
+                  note: ''
+                  notes: []
+                  documentId: 46
+                  documentNumber: PMIS-2569-00043
+                  logBookId: 32
+                  isMap: true
+                  agencyName: บริษัท เอเชีย ชิป เอเจนซี่ จำกัด
+                  createdAt: '2026-06-22T11:20:00.000Z'
+                  sentAt: '2026-06-22T11:20:00.000Z'
+                  approvedAt: '2026-06-25T05:20:00.000Z'
+                  products:
+                    - id: 29
+                      purposeTypeId: 2
+                      purposeTypeName: Discharge
+                      cargoTypeId: 2
+                      cargoTypeName: กราบขวา (Starboard side)
+                      cargoWharfageId: 6
+                      cargoWharfageName: Break Bulk
+                      productId: 22
+                      productName: Iron Ore Fines
+                      productGroupId: 5
+                      productGroupName: สินค้าเทกอง
+                      productTypeId: 18
+                      productTypeName: Iron Ore
+                      mTonQty: 20014
+                      rTonQty: 785
+                      blProduct: BL-814316
+                      cargoOwnerId: 4
+                      cargoOwnerName: บริษัท ไทยออยล์ จำกัด (มหาชน)
+                      countryId: 32
+                      countryName: New Zealand
+                      passengers: 0
+                      detail: ''
+                    - id: 30
+                      purposeTypeId: 2
+                      purposeTypeName: Discharge
+                      cargoTypeId: 4
+                      cargoTypeName: ท้ายเรือ (Stern)
+                      cargoWharfageId: 2
+                      cargoWharfageName: Dry Bulk
+                      productId: 20
+                      productName: Sub-bituminous Coal
+                      productGroupId: 5
+                      productGroupName: สินค้าเทกอง
+                      productTypeId: 17
+                      productTypeName: Coal
+                      mTonQty: 8503
+                      rTonQty: 10940
+                      blProduct: BL-428738
+                      cargoOwnerId: 12
+                      cargoOwnerName: บริษัท บีแอลซีพี เพาเวอร์ จำกัด
+                      countryId: 43
+                      countryName: Taiwan
+                      passengers: 0
+                      detail: ''
+              totalItems: 34
+              totalPages: 4
+    SentVesselInOutPage:
+      description: Paged sent vessel in-out reports
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/SentVesselInOutReport' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 12
+                  status: Approved
+                  statusDes: อนุมัติแล้ว
+                  vesselId: 6
+                  vesselName: CHAO PHRAYA NAVIGATOR
+                  imoNumber: '9567890'
+                  officialNumber: '570006665'
+                  vesselFlagId: 218
+                  vesselFlagName: Thailand
+                  vesselFlagImage: https://flagcdn.com/w80/th.png
+                  vesselTypeId: 5
+                  vesselTypeName: Oil Tanker
+                  grt: 29870
+                  grossTonnage: 29870
+                  mooringDate: '2026-06-18T05:20:00.000Z'
+                  unmooringDate: '2026-06-20T15:20:00.000Z'
+                  berthId: 7
+                  berthName: NFC
+                  jettyId: 17
+                  jettyName: NFC-2
+                  note: ''
+                  notes: []
+                  documentId: 46
+                  documentNumber: PMIS-2569-00043
+                  logBookId: 32
+                  isMap: true
+                  agencyName: บริษัท เอเชีย ชิป เอเจนซี่ จำกัด
+                  createdAt: '2026-06-22T11:20:00.000Z'
+                  sentAt: '2026-06-22T11:20:00.000Z'
+                  approvedAt: '2026-06-25T05:20:00.000Z'
+                  grtVS: 29870
+                  grtVT: 29870
+                  grtAgency: 29870
+                  mooringDateVS: '2026-06-18T05:20:00.000Z'
+                  unmooringDateVS: '2026-06-20T15:20:00.000Z'
+                  mooringDateVT: '2026-06-18T04:20:00.000Z'
+                  unmooringDateVT: null
+                  products:
+                    - id: 29
+                      purposeTypeId: 2
+                      purposeTypeName: Discharge
+                      cargoTypeId: 2
+                      cargoTypeName: กราบขวา (Starboard side)
+                      cargoWharfageId: 6
+                      cargoWharfageName: Break Bulk
+                      productId: 22
+                      productName: Iron Ore Fines
+                      productGroupId: 5
+                      productGroupName: สินค้าเทกอง
+                      productTypeId: 18
+                      productTypeName: Iron Ore
+                      mTonQty: 20014
+                      rTonQty: 785
+                      blProduct: BL-814316
+                      cargoOwnerId: 4
+                      cargoOwnerName: บริษัท ไทยออยล์ จำกัด (มหาชน)
+                      countryId: 32
+                      countryName: New Zealand
+                      passengers: 0
+                      detail: ''
+                    - id: 30
+                      purposeTypeId: 2
+                      purposeTypeName: Discharge
+                      cargoTypeId: 4
+                      cargoTypeName: ท้ายเรือ (Stern)
+                      cargoWharfageId: 2
+                      cargoWharfageName: Dry Bulk
+                      productId: 20
+                      productName: Sub-bituminous Coal
+                      productGroupId: 5
+                      productGroupName: สินค้าเทกอง
+                      productTypeId: 17
+                      productTypeName: Coal
+                      mTonQty: 8503
+                      rTonQty: 10940
+                      blProduct: BL-428738
+                      cargoOwnerId: 12
+                      cargoOwnerName: บริษัท บีแอลซีพี เพาเวอร์ จำกัด
+                      countryId: 43
+                      countryName: Taiwan
+                      passengers: 0
+                      detail: ''
+              totalItems: 31
+              totalPages: 4
+    PendingPortDuePage:
+      description: Paged berthed vessels waiting for an invoice
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/PendingPortDue' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 52
+                  documentId: 52
+                  docNumber: PMIS-2569-00047
+                  requestDate: '2026-10-05T02:20:00.000Z'
+                  status: รอออกใบแจ้งหนี้
+                  statusKey: pending
+                  grossTonnage: 29440
+                  berthId: 3
+                  berthName: TTT
+                  ports: TTT
+                  berthAt: '2026-10-12T01:20:00.000Z'
+                  departuredAt: '2026-10-14T00:20:00.000Z'
+                  createdAt: '2026-10-05T02:20:00.000Z'
+                  agencyName: นายธนวัฒน์ สมุทรสาคร
+                  vessel:
+                    documentVesselId: 52
+                    vesselFlagId: 2
+                    vesselTypeId: 5
+                    vesselId: 12
+                    vesselOwner: บริษัท สยามมารีน โลจิสติกส์ จำกัด
+                    vesselOwnerId: 12
+                    vesselName: PACIFIC ZIRCON
+                    vesselImoNumber: '9901234'
+                    vesselMMSiNumber: '636019876'
+                    vesselDSVNumber: DSV-1234
+                    vesselOfficialNumber: LBR-90123
+                    vesselCallSign: D5AB2
+                    vesselNationality: Liberia
+                    vesselCountry: Liberia
+                    vesselLoadWeight: 49990
+                    vesselGrossTonnage: 29440
+                    vesselNetTonnage: 13600
+                    vesselLengthOverall: 183.2
+                    vesselBreadthExtreme: 32.2
+                    vesselDepth: 12.9
+                    vesselMainEngine: MAN B&W 6G50ME-B
+                    vesselBandAndModel: MAN
+                    vesselLicenseExpiredDate: null
+                    vesselFlagName: Liberia
+                    vesselFlagPath: https://flagcdn.com/w80/lr.png
+                    vesselFlag: Liberia
+                    vesselTypeName: Oil Tanker
+                    vesselUploadFiles: []
+                    id: 52
+                  invoice:
+                    customerCode: C000002
+                    name: บริษัท ไทยคาร์โก้ ชิปปิ้ง จำกัด
+                    paymentMethodName: โอนเงิน (Bank transfer)
+                    total: 289807.36
+              totalItems: 19
+              totalPages: 2
+    PortDuePage:
+      description: Paged port-dues invoices
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/PortDue' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 11
+                  documentId: 52
+                  docNumber: PMIS-2569-00047
+                  requestDate: '2026-10-05T02:20:00.000Z'
+                  status: ยกเลิก
+                  statusKey: canceled
+                  docType: Invoice
+                  portDueNumber: INV-2569-00011
+                  invoiceNo: INV-2569-00011
+                  grossTonnage: 29440
+                  berthId: 3
+                  berthName: TTT
+                  ports: TTT
+                  berthAt: '2026-10-12T01:20:00.000Z'
+                  departuredAt: '2026-10-14T00:20:00.000Z'
+                  eta: '2026-10-12T01:20:00.000Z'
+                  etd: '2026-10-14T00:20:00.000Z'
+                  createdAt: '2026-10-14T10:20:00.000Z'
+                  paidDate: null
+                  canceledAt: '2026-10-15T16:20:00.000Z'
+                  cancelNote: ออกใบแจ้งหนี้ซ้ำ ยกเลิกและออกใหม่
+                  paymentMethod: โอนเงิน (Bank transfer)
+                  agencyName: นายธนวัฒน์ สมุทรสาคร
+                  vessel:
+                    documentVesselId: 52
+                    vesselFlagId: 2
+                    vesselTypeId: 5
+                    vesselId: 12
+                    vesselOwner: บริษัท สยามมารีน โลจิสติกส์ จำกัด
+                    vesselOwnerId: 12
+                    vesselName: PACIFIC ZIRCON
+                    vesselImoNumber: '9901234'
+                    vesselMMSiNumber: '636019876'
+                    vesselDSVNumber: DSV-1234
+                    vesselOfficialNumber: LBR-90123
+                    vesselCallSign: D5AB2
+                    vesselNationality: Liberia
+                    vesselCountry: Liberia
+                    vesselLoadWeight: 49990
+                    vesselGrossTonnage: 29440
+                    vesselNetTonnage: 13600
+                    vesselLengthOverall: 183.2
+                    vesselBreadthExtreme: 32.2
+                    vesselDepth: 12.9
+                    vesselMainEngine: MAN B&W 6G50ME-B
+                    vesselBandAndModel: MAN
+                    vesselLicenseExpiredDate: null
+                    vesselFlagName: Liberia
+                    vesselFlagPath: https://flagcdn.com/w80/lr.png
+                    vesselFlag: Liberia
+                    vesselTypeName: Oil Tanker
+                    vesselUploadFiles: []
+                    id: 52
+                  invoice:
+                    fee: 270848
+                    vat: 7
+                    name: บริษัท ไทยคาร์โก้ ชิปปิ้ง จำกัด
+                    rate: 9.2
+                    taxId: '0105552023456'
+                    total: 289807.36
+                    address: 142 ถนนสุขุมวิท นิคมอุตสาหกรรมมาบตาพุด
+                    dueDate: '2026-11-10T01:20:00.000Z'
+                    postCode: '21150'
+                    vatTotal: 18959.36
+                    countryId: 219
+                    customerId: 2
+                    districtId: 5
+                    provinceId: 2
+                    contactName: คุณวิภาวี ทองประเสริฐ
+                    countryName: ไทย
+                    phoneNumber: 02-345-6782
+                    customerCode: C000002
+                    districtName: เมืองระยอง
+                    provinceName: ระยอง
+                    paymentPeriod: 30
+                    paymentTermId: 2
+                    subDistrictId: 11
+                    paymentMethodId: 2
+                    paymentTermName: 15 วัน
+                    subDistrictName: มาบตาพุด
+                    customerReference: C000002
+                    paymentMethodName: โอนเงิน (Bank transfer)
+                    secondaryPhoneNumber: '0896210768'
+                    paidDate: null
+                  refDocuments: []
+              totalItems: 17
+              totalPages: 2
+    ContractPage:
+      description: Paged berth contracts
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/Contract' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 8
+                  contractNo: MTP-2568-008
+                  berthId: 8
+                  berthName: GCG
+                  start: '2024-12-31T17:00:00.000Z'
+                  end: '2030-12-30T17:00:00.000Z'
+                  initialRate: 9.2
+                  annualIncreaseRate: 5
+                  rateChangeCycle: 2
+                  rateChangeStartYear: '2570'
+                  terminatedDate: '2026-06-29T17:00:00.000Z'
+                  createdAt: '2026-10-13T18:52:49.759Z'
+                  updatedAt: '2026-10-13T18:52:49.759Z'
+                  updatedName: user:stat
+              totalItems: 8
+              totalPages: 1
+    SurveyPage:
+      description: Paged surveys
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/SurveyListItem' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 1
+                  name: แบบประเมินความพึงพอใจการใช้งานระบบ PMIS ประจำปี 2569
+                  description: สำนักงานท่าเรืออุตสาหกรรมมาบตาพุดขอความร่วมมือตัวแทนเรือตอบแบบประเมินเพื่อนำไปพัฒนาระบบให้ดียิ่งขึ้น
+                  publishSchedule: true
+                  publishDate: '2026-09-04T02:50:00.000Z'
+                  endDate: '2026-11-03T02:50:00.000Z'
+                  createdAt: '2026-10-13T18:52:49.759Z'
+                  sentCount: 8
+                  answeredCount: 6
+              totalItems: 3
+              totalPages: 1
+    AisPositionPage:
+      description: Paged vessel positions
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/AisPosition' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 1
+                  activityDate: '2026-10-11T14:00:00.000Z'
+                  vessel:
+                    id: 9
+                    vesselFlagId: 12
+                    vesselFlagName: Indonesia
+                    vesselFlagImage: https://flagcdn.com/w80/id.png
+                    vesselTypeId: 1
+                    vesselTypeName: Bulk Carrier
+                    owner: บริษัท บูรพา ชิปปิ้ง แอนด์ เทรดดิ้ง จำกัด
+                    ownerId: 20
+                    name: GSM JAYA
+                    imoNumber: '9334961'
+                    mmsiNumber: '525701730'
+                    dsvNumber: DSV-4961
+                    officialNumber: IDN-33496
+                    callSign: YDMP3
+                    loadWeight: 9500
+                    grossTonnage: 6155
+                    netTonnage: 3300
+                    lengthOverall: 116
+                    breadthExtreme: 20
+                    depth: 7.5
+                    mainEngine: Hanshin 6LH41LA
+                    bandAndModel: Hanshin
+                    licenseExpiredDate: '2028-06-28'
+                    vesselLicenseExpiredDate: '2028-06-28'
+                    createdName: นายอำนาจ สุขสวัสดิ์
+                    updatedName: นายอำนาจ สุขสวัสดิ์
+                    createdAt: '2026-01-27T02:20:00.000Z'
+                    updatedAt: '2026-01-27T02:20:00.000Z'
+                    uploadFiles: []
+                  mmsi: '525701730'
+                  location: PTT LNG1
+                  latitude: '12.67322'
+                  longitude: '101.1443'
+              totalItems: 80
+              totalPages: 8
+    AisMovementPage:
+      description: Paged arrivals and departures
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items: { $ref: '#/components/schemas/AisMovement' }
+                  totalItems: { type: integer }
+                  totalPages: { type: integer }
+          example:
+            data:
+              data:
+                - id: 1
+                  arrivalDateTime: '2026-09-16T23:00:00.000Z'
+                  departureDateTime: '2026-09-17T08:00:00.000Z'
+                  vessel:
+                    id: 9
+                    vesselFlagId: 12
+                    vesselFlagName: Indonesia
+                    vesselFlagImage: https://flagcdn.com/w80/id.png
+                    vesselTypeId: 1
+                    vesselTypeName: Bulk Carrier
+                    owner: บริษัท บูรพา ชิปปิ้ง แอนด์ เทรดดิ้ง จำกัด
+                    ownerId: 20
+                    name: GSM JAYA
+                    imoNumber: '9334961'
+                    mmsiNumber: '525701730'
+                    dsvNumber: DSV-4961
+                    officialNumber: IDN-33496
+                    callSign: YDMP3
+                    loadWeight: 9500
+                    grossTonnage: 6155
+                    netTonnage: 3300
+                    lengthOverall: 116
+                    breadthExtreme: 20
+                    depth: 7.5
+                    mainEngine: Hanshin 6LH41LA
+                    bandAndModel: Hanshin
+                    licenseExpiredDate: '2028-06-28'
+                    vesselLicenseExpiredDate: '2028-06-28'
+                    createdName: นายอำนาจ สุขสวัสดิ์
+                    updatedName: นายอำนาจ สุขสวัสดิ์
+                    createdAt: '2026-01-27T02:20:00.000Z'
+                    updatedAt: '2026-01-27T02:20:00.000Z'
+                    uploadFiles: []
+                  vesselName: GSM JAYA
+                  imoNumber: '9334961'
+                  officialNumber: IDN-33496
+                  mmsi: '525701730'
+                  callSign: YDMP3
+                  berthId: 1
+                  berthName: MIT
+                  latitude: '12.67322'
+                  longitude: '101.1443'
+              totalItems: 20
+              totalPages: 2
+    MasterDataList:
+      description: Records of one kind. Most kinds are paged; purpose-type, product-group/list, pilot/list and tug/list return a plain array.
+      content:
+        application/json:
+          schema:
+            type: object
+            properties:
+              data:
+                anyOf:
+                  - type: object
+                    properties:
+                      data:
+                        type: array
+                        items:
+                          anyOf:
+                            - { $ref: '#/components/schemas/BerthRecord' }
+                            - { $ref: '#/components/schemas/PortRecord' }
+                            - { $ref: '#/components/schemas/ProductRecord' }
+                            - { $ref: '#/components/schemas/ProductTypeRecord' }
+                            - { $ref: '#/components/schemas/PurposeRecord' }
+                            - { $ref: '#/components/schemas/VesselFlagRecord' }
+                            - { $ref: '#/components/schemas/MasterRecord' }
+                      totalItems: { type: integer }
+                      totalPages: { type: integer }
+                  - type: array
+                    items:
+                      anyOf:
+                        - { $ref: '#/components/schemas/PilotOption' }
+                        - { $ref: '#/components/schemas/TugOption' }
+                        - { $ref: '#/components/schemas/PurposeTypeOption' }
+                        - { $ref: '#/components/schemas/MasterOption' }
+          examples:
+            berth:
+              summary: berth
+              value:
+                data:
+                  data:
+                    - id: 1
+                      name: ท่าเทียบเรือสาธารณะ MIT
+                      name_th: ท่าเทียบเรือสาธารณะ MIT
+                      name_en: Map Ta Phut Industrial Terminal (MIT)
+                      name_alt: MIT
+                      berth_type: MIT
+                      berth_type_name: MIT
+                      vessel_type_id: 3
+                      vessel_type:
+                        id: 3
+                        name: General Cargo
+                      port_due_rate: 8.56
+                      jettys:
+                        - id: 1
+                          name: MIT-1
+                        - id: 2
+                          name: MIT-2
+                      jettysList: MIT-1, MIT-2, MIT-3, MIT-4
+                      status: true
+                      created_at: '2026-10-13T18:52:49.759Z'
+                      created_by: seed
+                      updated_at: '2026-10-13T18:52:49.759Z'
+                      updated_by: seed
+                  totalItems: 10
+                  totalPages: 1
+            port:
+              summary: port
+              value:
+                data:
+                  data:
+                    - id: 1
+                      name: Map Ta Phut
+                      locode: THMAT
+                      country_id: 219
+                      country_name_th: ไทย
+                      country_name_en: Thailand
+                      status: true
+                      created_at: '2026-10-13T18:52:49.759Z'
+                      created_by: seed
+                      updated_at: '2026-10-13T18:52:49.759Z'
+                      updated_by: seed
+                  totalItems: 22
+                  totalPages: 3
+            locate:
+              summary: locate
+              value:
+                data:
+                  data:
+                    - id: 1
+                      name: ท่าเทียบเรือ (Berth)
+                      status: true
+                      created_at: '2026-10-13T18:52:49.759Z'
+                      created_by: seed
+                      updated_at: '2026-10-13T18:52:49.759Z'
+                      updated_by: seed
+                  totalItems: 6
+                  totalPages: 1
+            use-berth:
+              summary: use-berth
+              value:
+                data:
+                  data:
+                    - id: 1
+                      name: ขนถ่ายสินค้า
+                      status: true
+                      created_at: '2026-10-13T18:52:49.759Z'
+                      created_by: seed
+                      updated_at: '2026-10-13T18:52:49.759Z'
+                      updated_by: seed
+                  totalItems: 5
+                  totalPages: 1
+            purpose:
+              summary: purpose
+              value:
+                data:
+                  data:
+                    - id: 1
+                      purpose_id: 1
+                      sub_purpose_id: 1
+                      name: ขนถ่ายสินค้าเหลว (Liquid Bulk)
+                      purpose_name: ขนถ่ายสินค้าเหลว (Liquid Bulk)
+                      purpose_type_id: 1
+                      purpose_type_name: Loading
+                      purpose_type_code: Loading
+                      is_government: false
+                      status: true
+                      created_at: '2026-10-13T18:52:49.759Z'
+                      created_by: seed
+                      updated_at: '2026-10-13T18:52:49.759Z'
+                      updated_by: seed
+                  totalItems: 16
+                  totalPages: 2
+            purpose-type:
+              summary: purpose-type
+              value:
+                data:
+                  - id: 1
+                    name: Loading
+                    type: Loading
+                    code: Loading
+                    nameEn: Loading
+                    nameTh: ขนถ่ายสินค้าขึ้นเรือ
+                  - id: 2
+                    name: Discharge
+                    type: Discharge
+                    code: Discharge
+                    nameEn: Discharge
+                    nameTh: ขนถ่ายสินค้าลงจากเรือ
+            cargo-type:
+              summary: cargo-type
+              value:
+                data:
+                  data:
+                    - id: 1
+                      name: กราบซ้าย (Port side)
+                      status: true
+                      created_at: '2026-10-13T18:52:49.759Z'
+                      created_by: seed
+                      updated_at: '2026-10-13T18:52:49.759Z'
+                      updated_by: seed
+                  totalItems: 4
+                  totalPages: 1
+            cargo-wharfage:
+              summary: cargo-wharfage
+              value:
+                data:
+                  data:
+                    - id: 1
+                      name: Liquid Bulk
+                      status: true
+                      created_at: '2026-10-13T18:52:49.759Z'
+                      created_by: seed
+                      updated_at: '2026-10-13T18:52:49.759Z'
+                      updated_by: seed
+                  totalItems: 7
+                  totalPages: 1
+            product:
+              summary: product
+              value:
+                data:
+                  data:
+                    - id: 1
+                      name: Ethylene (Polymer grade)
+                      product_type_id: 1
+                      product_type_name: Ethylene
+                      product_group_id: 1
+                      product_group_name: ปิโตรเคมี
+                      status: true
+                      created_at: '2026-10-13T18:52:49.759Z'
+                      created_by: seed
+                      updated_at: '2026-10-13T18:52:49.759Z'
+                      updated_by: seed
+                  totalItems: 31
+                  totalPages: 4
+            product-type:
+              summary: product-type
+              value:
+                data:
+                  data:
+                    - id: 1
+                      product_type_id: 1
+                      name: Ethylene
+                      product_type_name: Ethylene
+                      product_group_id: 1
+                      product_group_name: ปิโตรเคมี
+                      status: true
+                      created_at: '2026-10-13T18:52:49.759Z'
+                      created_by: seed
+                      updated_at: '2026-10-13T18:52:49.759Z'
+                      updated_by: seed
+                  totalItems: 23
+                  totalPages: 3
+            product-group-list:
+              summary: product-group/list
+              value:
+                data:
+                  - id: 1
+                    name: ปิโตรเคมี
+                  - id: 2
+                    name: เคมีภัณฑ์
+            vessel-type:
+              summary: vessel-type
+              value:
+                data:
+                  data:
+                    - id: 1
+                      name: Bulk Carrier
+                      status: true
+                      created_at: '2026-10-13T18:52:49.759Z'
+                      created_by: seed
+                      updated_at: '2026-10-13T18:52:49.759Z'
+                      updated_by: seed
+                  totalItems: 12
+                  totalPages: 2
+            vessel-flag:
+              summary: vessel-flag
+              value:
+                data:
+                  data:
+                    - id: 7
+                      name: Bahamas
+                      code: bs
+                      path: https://flagcdn.com/w80/bs.png
+                      file_id: 0
+                      status: true
+                      created_at: '2026-10-13T18:52:49.759Z'
+                      created_by: seed
+                      updated_at: '2026-10-13T18:52:49.759Z'
+                      updated_by: seed
+                  totalItems: 25
+                  totalPages: 3
+            pilot-list:
+              summary: pilot/list
+              value:
+                data:
+                  - id: 1
+                    name: กัปตันสมชาย วงศ์สว่าง
+                    number: PL-001
+                    tel: 081-234-5601
+                  - id: 2
+                    name: กัปตันวิชัย ทองดี
+                    number: PL-002
+                    tel: 081-234-5602
+            tug-list:
+              summary: tug/list
+              value:
+                data:
+                  - id: 1
+                    name: MTP Tug 1
+                    type: ASD Tug 60T
+                  - id: 2
+                    name: MTP Tug 2
+                    type: ASD Tug 60T
 security:
   - bearerAuth: []
 paths:
@@ -336,7 +2195,7 @@ paths:
       summary: Master data list
       description: 'kinds: berth, port, locate, use-berth, purpose, purpose-type, cargo-type, cargo-wharfage, product, product-type, product-type/list, product-type/type/{groupId}, product-group/list, vessel-type, vessel-flag, pilot/list, tug/list. Filters: status=true|false, vessel_type_id, country_id, purpose_type_id'
       parameters: [{ name: kind, in: path, required: true, schema: { type: string } }, { $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { $ref: '#/components/parameters/order' }]
-      responses: { '200': { $ref: '#/components/responses/PageResponse' } }
+      responses: { '200': { $ref: '#/components/responses/MasterDataList' } }
     post: { tags: [Master data], summary: Create a master record (officers), parameters: [{ name: kind, in: path, required: true, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/master-data/{kind}/{id}:
     get: { tags: [Master data], summary: Master record, parameters: [{ name: kind, in: path, required: true, schema: { type: string } }, { $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
@@ -345,7 +2204,7 @@ paths:
     post: { tags: [Files], summary: Upload a master-data file (vessel flag image), requestBody: { content: { multipart/form-data: { schema: { type: object, properties: { file: { type: string, format: binary } } } } } }, responses: { '200': { description: Stored file, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/UploadFile' } } } } } } } }
   # ---------------------------------------------------------------- Users & roles
   /admin/roles:
-    get: { tags: [Users & roles], summary: Roles, parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Users & roles], summary: Roles, parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }], responses: { '200': { $ref: '#/components/responses/RolePage' } } }
     post: { tags: [Users & roles], summary: Create a role, requestBody: { content: { application/json: { schema: { type: object, properties: { name: { type: string }, activated: { type: boolean }, permissions: { type: array, items: { type: string } }, roleType: { type: string } } } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/roles/{id}:
     get: { tags: [Users & roles], summary: Role with its permission codes, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
@@ -354,7 +2213,7 @@ paths:
   /admin/roles/{id}/status:
     put: { tags: [Users & roles], summary: Activate or deactivate a role, parameters: [{ $ref: '#/components/parameters/id' }], requestBody: { content: { application/json: { schema: { type: object, properties: { enabled: { type: boolean } } } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/users:
-    get: { tags: [Users & roles], summary: Officer accounts, parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: enabled, in: query, schema: { type: string } }, { name: roleId, in: query, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Users & roles], summary: Officer accounts, parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: enabled, in: query, schema: { type: string } }, { name: roleId, in: query, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/OfficerPage' } } }
     post: { tags: [Users & roles], summary: Create an officer (a password-setup link is mailed/logged), responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/users/{id}:
     get: { tags: [Users & roles], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
@@ -363,7 +2222,7 @@ paths:
   /admin/users/{id}/status:
     put: { tags: [Users & roles], summary: Enable or disable an officer, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vessel-agencies:
-    get: { tags: [Users & roles], summary: Vessel agencies, parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: status, in: query, schema: { type: string, enum: [WaitingApproved, Approved] } }, { name: personType, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Users & roles], summary: Vessel agencies, parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: status, in: query, schema: { type: string, enum: [WaitingApproved, Approved] } }, { name: personType, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/AgencyPage' } } }
     post: { tags: [Users & roles], summary: Create an agency, responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vessel-agencies/{id}:
     get: { tags: [Users & roles], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
@@ -373,17 +2232,17 @@ paths:
     put: { tags: [Users & roles], summary: Approve a registration, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   # ---------------------------------------------------------------- Vessels
   /admin/vessels:
-    get: { tags: [Vessels], summary: Vessels (agencies see their own unless showAll=true), parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: flag, in: query, schema: { type: integer } }, { name: type, in: query, schema: { type: integer } }, { name: owner, in: query, schema: { type: string } }, { name: showAll, in: query, schema: { type: boolean } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Vessels], summary: Vessels (agencies see their own unless showAll=true), parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: flag, in: query, schema: { type: integer } }, { name: type, in: query, schema: { type: integer } }, { name: owner, in: query, schema: { type: string } }, { name: showAll, in: query, schema: { type: boolean } }], responses: { '200': { $ref: '#/components/responses/VesselPage' } } }
     post: { tags: [Vessels], summary: Register a vessel, responses: { '200': { description: Vessel, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Vessel' } } } } } } } }
   /admin/vessels/{id}:
     get: { tags: [Vessels], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
     put: { tags: [Vessels], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vessels/{id}/history:
-    get: { tags: [Vessels], summary: Snapshots of the vessel on past requests, parameters: [{ $ref: '#/components/parameters/id' }, { name: approvedDateBegin, in: query, schema: { type: string } }, { name: approvedDateEnd, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Vessels], summary: Snapshots of the vessel on past requests, parameters: [{ $ref: '#/components/parameters/id' }, { name: approvedDateBegin, in: query, schema: { type: string } }, { name: approvedDateEnd, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/VesselHistoryPage' } } }
   /admin/vessels/uploads:
     post: { tags: [Files], summary: Upload a vessel document, requestBody: { content: { multipart/form-data: { schema: { type: object, properties: { file: { type: string, format: binary }, type: { type: string } } } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vessel-government:
-    get: { tags: [Vessels], summary: Government vessels, responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Vessels], summary: Government vessels, responses: { '200': { $ref: '#/components/responses/GovernmentVesselPage' } } }
     post: { tags: [Vessels], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vessel-government/{id}:
     get: { tags: [Vessels], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
@@ -395,14 +2254,14 @@ paths:
       tags: [Request forms]
       summary: Request forms (agencies see their own)
       parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { $ref: '#/components/parameters/order' }, { name: status, in: query, schema: { type: string }, description: 'comma separated, e.g. PendingConfirmation,PendingConfirmation1,PendingConfirmation2' }, { name: berthId, in: query, schema: { type: integer } }, { name: begin, in: query, schema: { type: string } }, { name: end, in: query, schema: { type: string } }, { name: etaBegin, in: query, schema: { type: string } }, { name: etaEnd, in: query, schema: { type: string } }, { name: vesselStatus, in: query, schema: { type: string } }, { name: vesselFlagId, in: query, schema: { type: integer } }, { name: purposeId, in: query, schema: { type: integer } }]
-      responses: { '200': { description: Paged request forms, content: { application/json: { schema: { type: object, properties: { data: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/DocumentListItem' } }, totalItems: { type: integer }, totalPages: { type: integer } } } } } } } } }
+      responses: { '200': { $ref: '#/components/responses/DocumentPage' } }
     post:
       tags: [Request forms]
       summary: Step 1 of the form - vessel block (creates or updates the agency's draft)
       requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/DocumentVessel' } } } }
       responses: { '200': { description: The draft, content: { application/json: { schema: { type: object, properties: { data: { $ref: '#/components/schemas/Document' } } } } } } }
   /admin/admin-documents:
-    get: { tags: [Request forms], summary: Request forms across all agencies (officers), responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Request forms], summary: Request forms across all agencies (officers), responses: { '200': { $ref: '#/components/responses/DocumentPage' } } }
   /admin/documents/draft:
     get: { tags: [Request forms], summary: The caller's current draft (an empty shell when none), responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/documents/{id}:
@@ -454,7 +2313,7 @@ paths:
   /admin/documents/uploads:
     post: { tags: [Files], summary: Upload a request-form document, responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/documents/vessel/{vesselId}:
-    get: { tags: [Request forms], summary: Requests of one vessel, parameters: [{ name: vesselId, in: path, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Request forms], summary: Requests of one vessel, parameters: [{ name: vesselId, in: path, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/DocumentPage' } } }
   /admin/documents/berths/{berthAlt}:
     get: { tags: [Request forms], summary: 'Ship table: approved requests waiting at a berth type (mit, tct, spacial)', parameters: [{ name: berthAlt, in: path, required: true, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/documents/berths/etd/{documentBerthId}:
@@ -467,9 +2326,9 @@ paths:
   /admin/vtms/:
     get: { tags: [VTMS], summary: 'Dashboard counters: vessel_in, vessel_out, vessel_dock, anchor', responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vtms/documents:
-    get: { tags: [VTMS], summary: Requests for the VTMS desk, parameters: [{ name: keyword, in: query, schema: { type: string } }, { name: berthId, in: query, schema: { type: integer } }, { name: status, in: query, schema: { type: string } }, { name: etaBegin, in: query, schema: { type: string } }, { name: etaEnd, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [VTMS], summary: Requests for the VTMS desk, parameters: [{ name: keyword, in: query, schema: { type: string } }, { name: berthId, in: query, schema: { type: integer } }, { name: status, in: query, schema: { type: string } }, { name: etaBegin, in: query, schema: { type: string } }, { name: etaEnd, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/DocumentPage' } } }
   /admin/vtms/log-book:
-    get: { tags: [VTMS], summary: Log book entries (snake_case rows), parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: status, in: query, schema: { type: string, enum: [Arrival, Departure] } }, { name: berth_id, in: query, schema: { type: integer } }, { name: berth_ids, in: query, schema: { type: string } }, { name: purpose_type_ids, in: query, schema: { type: string } }, { name: mooringDateBegin, in: query, schema: { type: string } }, { name: mooringDateEnd, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [VTMS], summary: Log book entries (snake_case rows), parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: status, in: query, schema: { type: string, enum: [Arrival, Departure] } }, { name: berth_id, in: query, schema: { type: integer } }, { name: berth_ids, in: query, schema: { type: string } }, { name: purpose_type_ids, in: query, schema: { type: string } }, { name: mooringDateBegin, in: query, schema: { type: string } }, { name: mooringDateEnd, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/LogBookPage' } } }
     post: { tags: [VTMS], summary: 'Log an arrival, departure or shift', requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/LogBookInput' } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vtms/log-book/{id}:
     get: { tags: [VTMS], summary: Log book entry (details as an array), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
@@ -480,7 +2339,7 @@ paths:
   /admin/vtms/log-book/doc/{id}/berth:
     get: { tags: [VTMS], summary: Berths of a request with the open actions (is_vessel_in / is_vessel_out / is_vessel_shift), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vtms/anchor:
-    get: { tags: [VTMS], summary: Anchor drops, responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [VTMS], summary: Anchor drops, responses: { '200': { $ref: '#/components/responses/AnchorPage' } } }
     post: { tags: [VTMS], summary: 'Record anchor drops of a vessel (anchors[])', responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vtms/anchor/{id}:
     get: { tags: [VTMS], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
@@ -490,9 +2349,9 @@ paths:
     get: { tags: [VTMS], summary: Anchor drops of a request, parameters: [{ name: documentId, in: path, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   # ---------------------------------------------------------------- Vessel in-out
   /admin/vessel-import/list:
-    get: { tags: [Vessel in-out], summary: 'Reports of the agency (statuses PendingSend, PendingEdit, Send, RequestEdit ...)', parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: status, in: query, schema: { type: string } }, { name: berthId, in: query, schema: { type: integer } }, { name: jettyId, in: query, schema: { type: integer } }, { name: mooringDateBegin, in: query, schema: { type: string } }, { name: mooringDateEnd, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Vessel in-out], summary: 'Reports of the agency (statuses PendingSend, PendingEdit, Send, RequestEdit ...)', parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: status, in: query, schema: { type: string } }, { name: berthId, in: query, schema: { type: integer } }, { name: jettyId, in: query, schema: { type: integer } }, { name: mooringDateBegin, in: query, schema: { type: string } }, { name: mooringDateEnd, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/VesselInOutPage' } } }
   /admin/vessel-import/list/send:
-    get: { tags: [Vessel in-out], summary: Sent reports for the statistics desk (grtVS / grtVT / mooringDateVS / mooringDateVT), parameters: [{ name: status, in: query, schema: { type: string }, description: 'Send,PendingCheck | PendingApproval | Approved | PendingEdit | RequestEdit' }, { name: productName, in: query, schema: { type: string } }, { name: purposeTypeId, in: query, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Vessel in-out], summary: Sent reports for the statistics desk (grtVS / grtVT / mooringDateVS / mooringDateVT), parameters: [{ name: status, in: query, schema: { type: string }, description: 'Send,PendingCheck | PendingApproval | Approved | PendingEdit | RequestEdit' }, { name: productName, in: query, schema: { type: string } }, { name: purposeTypeId, in: query, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/SentVesselInOutPage' } } }
   /admin/vessel-import/:
     post: { tags: [Vessel in-out], summary: Create and send a report, requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/VesselImportInput' } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vessel-import/{id}:
@@ -516,11 +2375,11 @@ paths:
     get: { tags: [Files], summary: 'Download link of a template (vessel-import, vessel, agent)', parameters: [{ name: fileTemplate, in: path, required: true, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   # ---------------------------------------------------------------- Port dues
   /port-dues/pending:
-    get: { tags: [Port dues], summary: Berthed vessels without an invoice, parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: customerName, in: query, schema: { type: string } }, { name: berthId, in: query, schema: { type: integer } }, { name: begin, in: query, schema: { type: string } }, { name: end, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Port dues], summary: Berthed vessels without an invoice, parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: customerName, in: query, schema: { type: string } }, { name: berthId, in: query, schema: { type: integer } }, { name: begin, in: query, schema: { type: string } }, { name: end, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PendingPortDuePage' } } }
   /port-dues/pending/{id}:
     get: { tags: [Port dues], summary: 'Invoice preview for a request (rate x GRT, 7% VAT, due date)', parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /port-dues:
-    get: { tags: [Port dues], summary: Issued invoices, responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Port dues], summary: Issued invoices, responses: { '200': { $ref: '#/components/responses/PortDuePage' } } }
     post: { tags: [Port dues], summary: 'Issue an invoice (body = the preview, optionally edited)', responses: { '200': { $ref: '#/components/responses/Data' } } }
   /port-dues/{id}:
     get: { tags: [Port dues], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
@@ -528,7 +2387,7 @@ paths:
     put: { tags: [Port dues], summary: Cancel an invoice, parameters: [{ $ref: '#/components/parameters/id' }], requestBody: { content: { application/json: { schema: { type: object, properties: { note: { type: string } } } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
   # ---------------------------------------------------------------- Contracts
   /contracts:
-    get: { tags: [Contracts], summary: Berth contracts, parameters: [{ name: contractNumber, in: query, schema: { type: string } }, { name: berthId, in: query, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Contracts], summary: Berth contracts, parameters: [{ name: contractNumber, in: query, schema: { type: string } }, { name: berthId, in: query, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/ContractPage' } } }
     post: { tags: [Contracts], summary: Create a contract (contractNo must be unique), responses: { '200': { $ref: '#/components/responses/Data' }, '409': { $ref: '#/components/responses/Error' } } }
   /contracts/rates:
     get: { tags: [Contracts], summary: Yearly rate schedule for the given terms, parameters: [{ name: start, in: query, schema: { type: string } }, { name: end, in: query, schema: { type: string } }, { name: initialRate, in: query, schema: { type: number } }, { name: annualIncreaseRate, in: query, schema: { type: number } }, { name: rateChangeCycle, in: query, schema: { type: integer } }, { name: rateChangeStartYear, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/Data' } } }
@@ -540,7 +2399,7 @@ paths:
     delete: { tags: [Contracts], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   # ---------------------------------------------------------------- Surveys
   /admin/survey/list:
-    get: { tags: [Surveys], parameters: [{ name: beginDate, in: query, schema: { type: string } }, { name: endDate, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Surveys], parameters: [{ name: beginDate, in: query, schema: { type: string } }, { name: endDate, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/SurveyPage' } } }
   /admin/survey:
     post: { tags: [Surveys], summary: 'Create a survey with sections, questions and options', responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/survey/{id}:
@@ -557,11 +2416,11 @@ paths:
     post: { tags: [Surveys], security: [], summary: Submit answers, requestBody: { content: { application/json: { schema: { type: object, properties: { token: { type: string }, surveyId: { type: integer }, questions: { type: array, items: { type: object, properties: { questionId: { type: integer }, ansText: { type: string }, ansOptionId: { type: integer }, ansPoint: { type: integer } } } } } } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
   # ---------------------------------------------------------------- AIS
   /admin/ais/activity:
-    get: { tags: [AIS], summary: Vessel positions, responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [AIS], summary: Vessel positions, responses: { '200': { $ref: '#/components/responses/AisPositionPage' } } }
   /admin/ais/activity/map:
     get: { tags: [AIS], summary: 'Live ships for the map (provider field names MMSI, Lat, Lon, COG ...)', responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/ais/logs:
-    get: { tags: [AIS], summary: Arrivals and departures seen by AIS, parameters: [{ name: berthId, in: query, schema: { type: integer } }, { name: arrivalBeginDate, in: query, schema: { type: string } }, { name: arrivalEndDate, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [AIS], summary: Arrivals and departures seen by AIS, parameters: [{ name: berthId, in: query, schema: { type: integer } }, { name: arrivalBeginDate, in: query, schema: { type: string } }, { name: arrivalEndDate, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/AisMovementPage' } } }
   # ---------------------------------------------------------------- Reports
   /reports/{name}:
     get:
