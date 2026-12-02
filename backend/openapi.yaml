@@ -54,7 +54,7 @@ components:
           type: object
           properties:
             message: { type: string, description: Thai message }
-            translation: { type: string, description: English message or i18n key (email_already_exist, duplicate, ...) }
+            translation: { type: string, description: 'English message or i18n key (email_already_exist, duplicate, ...)' }
             code: { type: string }
     Token:
       type: object
@@ -238,7 +238,7 @@ components:
         mooringDate: { type: string, format: date-time }
         unmooringDate: { type: string, format: date-time }
         note: { type: string }
-        products: { type: array, items: { type: object, properties: { purposeTypeId: { type: integer, description: 1 Loading, 2 Discharge, 3 Discharge/Loading, 4 Spare Part, 5 Passenger, 6 Other }, productId: { type: integer }, productName: { type: string }, mTonQty: { type: number }, rTonQty: { type: number }, passengers: { type: integer } } } }
+        products: { type: array, items: { type: object, properties: { purposeTypeId: { type: integer, description: '1 Loading, 2 Discharge, 3 Discharge/Loading, 4 Spare Part, 5 Passenger, 6 Other' }, productId: { type: integer }, productName: { type: string }, mTonQty: { type: number }, rTonQty: { type: number }, passengers: { type: integer } } } }
         statementFile: { type: object, properties: { fileId: { type: integer }, isDelete: { type: boolean } } }
         shipFile: { type: object, properties: { fileId: { type: integer }, isDelete: { type: boolean } } }
         cargoManifestFile: { type: object, properties: { fileId: { type: integer }, isDelete: { type: boolean } } }
@@ -286,7 +286,7 @@ paths:
   /auth/user:
     get: { tags: [Auth], summary: Profile of the signed-in account, responses: { '200': { $ref: '#/components/responses/Data' } } }
   /auth/password/forgot:
-    post: { tags: [Auth], security: [], summary: Send a password-reset link (logged, and returned as verifyUrl outside production), requestBody: { content: { application/json: { schema: { type: object, properties: { email: { type: string } } } } } }, responses: { '200': { $ref: '#/components/responses/Data' }, '404': { $ref: '#/components/responses/Error' } } }
+    post: { tags: [Auth], security: [], summary: 'Send a password-reset link (logged, and returned as verifyUrl outside production)', requestBody: { content: { application/json: { schema: { type: object, properties: { email: { type: string } } } } } }, responses: { '200': { $ref: '#/components/responses/Data' }, '404': { $ref: '#/components/responses/Error' } } }
   /auth/password/verify-token:
     post: { tags: [Auth], security: [], summary: Check a reset token, requestBody: { content: { application/json: { schema: { type: object, properties: { password_reset_token: { type: string } } } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
   /auth/password/reset:
@@ -350,7 +350,7 @@ paths:
   /admin/roles/{id}:
     get: { tags: [Users & roles], summary: Role with its permission codes, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
     put: { tags: [Users & roles], summary: Update a role, parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
-    delete: { tags: [Users & roles], summary: Delete a role (use /{id}/{newRoleId} to move its users), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
+    delete: { tags: [Users & roles], summary: 'Delete a role (use /{id}/{newRoleId} to move its users)', parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/roles/{id}/status:
     put: { tags: [Users & roles], summary: Activate or deactivate a role, parameters: [{ $ref: '#/components/parameters/id' }], requestBody: { content: { application/json: { schema: { type: object, properties: { enabled: { type: boolean } } } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/users:
@@ -458,7 +458,7 @@ paths:
   /admin/documents/berths/{berthAlt}:
     get: { tags: [Request forms], summary: 'Ship table: approved requests waiting at a berth type (mit, tct, spacial)', parameters: [{ name: berthAlt, in: path, required: true, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/documents/berths/etd/{documentBerthId}:
-    put: { tags: [Request forms], summary: Assign jetty, ETB and ETD, parameters: [{ name: documentBerthId, in: path, required: true, schema: { type: integer } }], requestBody: { content: { application/json: { schema: { type: object, properties: { jettyId: { type: integer }, etb: { type: string }, etd: { type: string } } } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
+    put: { tags: [Request forms], summary: 'Assign jetty, ETB and ETD', parameters: [{ name: documentBerthId, in: path, required: true, schema: { type: integer } }], requestBody: { content: { application/json: { schema: { type: object, properties: { jettyId: { type: integer }, etb: { type: string }, etd: { type: string } } } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/documents/vessel-in/{berthAlt}:
     get: { tags: [Request forms], summary: 'Ship table: vessels alongside at a berth type', parameters: [{ name: berthAlt, in: path, required: true, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/documents/vessel-in/{logBookId}:
@@ -470,7 +470,7 @@ paths:
     get: { tags: [VTMS], summary: Requests for the VTMS desk, parameters: [{ name: keyword, in: query, schema: { type: string } }, { name: berthId, in: query, schema: { type: integer } }, { name: status, in: query, schema: { type: string } }, { name: etaBegin, in: query, schema: { type: string } }, { name: etaEnd, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
   /admin/vtms/log-book:
     get: { tags: [VTMS], summary: Log book entries (snake_case rows), parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: status, in: query, schema: { type: string, enum: [Arrival, Departure] } }, { name: berth_id, in: query, schema: { type: integer } }, { name: berth_ids, in: query, schema: { type: string } }, { name: purpose_type_ids, in: query, schema: { type: string } }, { name: mooringDateBegin, in: query, schema: { type: string } }, { name: mooringDateEnd, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
-    post: { tags: [VTMS], summary: Log an arrival, departure or shift, requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/LogBookInput' } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
+    post: { tags: [VTMS], summary: 'Log an arrival, departure or shift', requestBody: { content: { application/json: { schema: { $ref: '#/components/schemas/LogBookInput' } } } }, responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vtms/log-book/{id}:
     get: { tags: [VTMS], summary: Log book entry (details as an array), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
     put: { tags: [VTMS], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
@@ -481,7 +481,7 @@ paths:
     get: { tags: [VTMS], summary: Berths of a request with the open actions (is_vessel_in / is_vessel_out / is_vessel_shift), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vtms/anchor:
     get: { tags: [VTMS], summary: Anchor drops, responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
-    post: { tags: [VTMS], summary: Record anchor drops of a vessel (anchors[]), responses: { '200': { $ref: '#/components/responses/Data' } } }
+    post: { tags: [VTMS], summary: 'Record anchor drops of a vessel (anchors[])', responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/vtms/anchor/{id}:
     get: { tags: [VTMS], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
     put: { tags: [VTMS], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
@@ -490,7 +490,7 @@ paths:
     get: { tags: [VTMS], summary: Anchor drops of a request, parameters: [{ name: documentId, in: path, required: true, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   # ---------------------------------------------------------------- Vessel in-out
   /admin/vessel-import/list:
-    get: { tags: [Vessel in-out], summary: Reports of the agency (statuses PendingSend, PendingEdit, Send, RequestEdit ...), parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: status, in: query, schema: { type: string } }, { name: berthId, in: query, schema: { type: integer } }, { name: jettyId, in: query, schema: { type: integer } }, { name: mooringDateBegin, in: query, schema: { type: string } }, { name: mooringDateEnd, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
+    get: { tags: [Vessel in-out], summary: 'Reports of the agency (statuses PendingSend, PendingEdit, Send, RequestEdit ...)', parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: status, in: query, schema: { type: string } }, { name: berthId, in: query, schema: { type: integer } }, { name: jettyId, in: query, schema: { type: integer } }, { name: mooringDateBegin, in: query, schema: { type: string } }, { name: mooringDateEnd, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
   /admin/vessel-import/list/send:
     get: { tags: [Vessel in-out], summary: Sent reports for the statistics desk (grtVS / grtVT / mooringDateVS / mooringDateVT), parameters: [{ name: status, in: query, schema: { type: string }, description: 'Send,PendingCheck | PendingApproval | Approved | PendingEdit | RequestEdit' }, { name: productName, in: query, schema: { type: string } }, { name: purposeTypeId, in: query, schema: { type: integer } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
   /admin/vessel-import/:
@@ -513,15 +513,15 @@ paths:
   /admin/vessel-import/approve/edit/{id}/{type}:
     put: { tags: [Vessel in-out], summary: Allow (true) or refuse (false) an edit request, parameters: [{ $ref: '#/components/parameters/id' }, { name: type, in: path, required: true, schema: { type: boolean } }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/template/{fileTemplate}:
-    get: { tags: [Files], summary: Download link of a template (vessel-import, vessel, agent), parameters: [{ name: fileTemplate, in: path, required: true, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/Data' } } }
+    get: { tags: [Files], summary: 'Download link of a template (vessel-import, vessel, agent)', parameters: [{ name: fileTemplate, in: path, required: true, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   # ---------------------------------------------------------------- Port dues
   /port-dues/pending:
     get: { tags: [Port dues], summary: Berthed vessels without an invoice, parameters: [{ $ref: '#/components/parameters/page' }, { $ref: '#/components/parameters/limit' }, { $ref: '#/components/parameters/search' }, { name: customerName, in: query, schema: { type: string } }, { name: berthId, in: query, schema: { type: integer } }, { name: begin, in: query, schema: { type: string } }, { name: end, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
   /port-dues/pending/{id}:
-    get: { tags: [Port dues], summary: Invoice preview for a request (rate x GRT, 7% VAT, due date), parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
+    get: { tags: [Port dues], summary: 'Invoice preview for a request (rate x GRT, 7% VAT, due date)', parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /port-dues:
     get: { tags: [Port dues], summary: Issued invoices, responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
-    post: { tags: [Port dues], summary: Issue an invoice (body = the preview, optionally edited), responses: { '200': { $ref: '#/components/responses/Data' } } }
+    post: { tags: [Port dues], summary: 'Issue an invoice (body = the preview, optionally edited)', responses: { '200': { $ref: '#/components/responses/Data' } } }
   /port-dues/{id}:
     get: { tags: [Port dues], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
   /port-dues/{id}/cancel:
@@ -542,7 +542,7 @@ paths:
   /admin/survey/list:
     get: { tags: [Surveys], parameters: [{ name: beginDate, in: query, schema: { type: string } }, { name: endDate, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
   /admin/survey:
-    post: { tags: [Surveys], summary: Create a survey with sections, questions and options, responses: { '200': { $ref: '#/components/responses/Data' } } }
+    post: { tags: [Surveys], summary: 'Create a survey with sections, questions and options', responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/survey/{id}:
     get: { tags: [Surveys], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
     put: { tags: [Surveys], parameters: [{ $ref: '#/components/parameters/id' }], responses: { '200': { $ref: '#/components/responses/Data' } } }
@@ -559,7 +559,7 @@ paths:
   /admin/ais/activity:
     get: { tags: [AIS], summary: Vessel positions, responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
   /admin/ais/activity/map:
-    get: { tags: [AIS], summary: Live ships for the map (provider field names MMSI, Lat, Lon, COG ...), responses: { '200': { $ref: '#/components/responses/Data' } } }
+    get: { tags: [AIS], summary: 'Live ships for the map (provider field names MMSI, Lat, Lon, COG ...)', responses: { '200': { $ref: '#/components/responses/Data' } } }
   /admin/ais/logs:
     get: { tags: [AIS], summary: Arrivals and departures seen by AIS, parameters: [{ name: berthId, in: query, schema: { type: integer } }, { name: arrivalBeginDate, in: query, schema: { type: string } }, { name: arrivalEndDate, in: query, schema: { type: string } }], responses: { '200': { $ref: '#/components/responses/PageResponse' } } }
   # ---------------------------------------------------------------- Reports

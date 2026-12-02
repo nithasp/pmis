@@ -35,7 +35,7 @@ npm run dev
 | `http://localhost:4100/api/v1` | REST API |
 | `http://localhost:4100/graphql` | GraphQL API (same JWT) |
 | `http://localhost:4100/altair/` | Altair GraphQL explorer, pre-authenticated with the demo token and sample queries |
-| `http://localhost:4100/docs/` | OpenAPI reference |
+| `http://localhost:4100/docs` | Swagger UI (OpenAPI spec at `backend/openapi.yaml`) |
 
 ## Seeded accounts
 

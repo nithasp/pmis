@@ -2,7 +2,6 @@ import { randomUUID } from 'crypto';
 import cors from 'cors';
 import express, { Request, Response } from 'express';
 import helmet from 'helmet';
-import path from 'path';
 import pinoHttp from 'pino-http';
 import { config } from './config';
 import { checkDatabase } from './database';
@@ -13,11 +12,11 @@ import { errorMiddleware, notFoundMiddleware } from './middleware/error';
 import { apiLimiter } from './middleware/rateLimit';
 import apiRoutes from './routes';
 import altairRoutes, { ALTAIR_PATH } from './routes/altair.routes';
+import docsRoutes, { DOCS_PATH, SPEC_PATH } from './routes/docs.routes';
 import { UPLOAD_DIR } from './storage/local.storage';
 
 export const API_PREFIX = '/api/v1';
 export const HEALTH_PATH = '/healthz';
-const DOCS_DIR = path.resolve(process.cwd(), 'public', 'docs');
 const MAX_REQUEST_ID_LENGTH = 64;
 
 const app = express();
@@ -53,14 +52,14 @@ app.get(HEALTH_PATH, async (_req: Request, res: Response) => {
 });
 
 app.get('/', (_req: Request, res: Response) => {
-  res.json({ message: 'PMIS API is running', rest: API_PREFIX, graphql: GRAPHQL_PATH, altair: `${ALTAIR_PATH}/`, docs: '/docs/' });
+  res.json({ message: 'PMIS API is running', rest: API_PREFIX, graphql: GRAPHQL_PATH, altair: `${ALTAIR_PATH}/`, docs: DOCS_PATH, openapi: SPEC_PATH });
 });
 
 if (config.storage.driver === 'local') {
   app.use('/uploads', express.static(UPLOAD_DIR, { index: false, maxAge: '1h' }));
 }
 
-app.use('/docs', express.static(DOCS_DIR, { index: 'index.html', maxAge: '5m' }));
+app.use(docsRoutes);
 app.use(ALTAIR_PATH, altairRoutes);
 app.use(GRAPHQL_PATH, apiLimiter, graphqlHandler);
 

@@ -1,0 +1,16 @@
+body {
+  margin: 0;
+  background: #fafafa;
+}
+
+.swagger-ui .topbar {
+  background: #704a9e;
+}
+
+.swagger-ui .topbar .download-url-wrapper {
+  display: none;
+}
+
+.swagger-ui .info .title {
+  font-family: 'Sarabun', 'Segoe UI', sans-serif;
+}

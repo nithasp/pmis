@@ -19,7 +19,7 @@ npm run dev                     # http://localhost:4100
 | `http://localhost:4100/api/v1` | REST API (the frontend's `apiBaseUrl`) |
 | `http://localhost:4100/graphql` | GraphQL endpoint (same JWT, `Authorization: Bearer ...`) |
 | `http://localhost:4100/altair/` | Altair GraphQL explorer, opens signed in as the demo account with sample queries |
-| `http://localhost:4100/docs/` | OpenAPI reference of every REST endpoint |
+| `http://localhost:4100/docs` | Swagger UI for every REST endpoint (spec: `openapi.yaml`, served at `/openapi.yaml`) |
 | `http://localhost:4100/healthz` | Health check |
 
 `npm run seed` is idempotent: it truncates every table and reloads the mock data (master data, 24 accounts, 78 vessels, 66 request forms across every status, VTMS log books and anchor drops, 32 vessel in-out reports, port-due invoices, berth contracts, surveys with answers, AIS positions and placeholder PDFs).
@@ -70,7 +70,8 @@ src/
   storage/                   File drivers: local folder or Cloudflare R2
   scripts/seed.ts            Mock data (npm run seed)
 migrations/                  db-migrate SQL, one file pair per module
-public/docs/                 OpenAPI reference
+openapi.yaml                 OpenAPI 3.1 spec of the REST API
+public/docs/                 Swagger UI init script and theme
 ```
 
 ## Cloudflare R2 Object Storage
